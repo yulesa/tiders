@@ -14,7 +14,7 @@ import logging
 import warnings
 from dataclasses import dataclass, field, InitVar
 from enum import Enum
-from typing import Any, Dict, List, Optional, Callable, TYPE_CHECKING
+from typing import Any, Dict, List, Literal, Optional, Union, Callable, TYPE_CHECKING
 
 from tiders_core.ingest import ProviderConfig, Query
 from tiders_core.svm_decode import InstructionSignature, LogSignature
@@ -375,8 +375,17 @@ class OriginalColumns(str, Enum):
     DROP_EXCEPT_TOPIC0 = "drop_except_topic0"
 
 
+# Accepted by the decode configs' ``original_columns`` field: either an
+# ``OriginalColumns`` member or its string value (coerced to the enum in
+# ``__post_init__``). Lets callers write ``original_columns="all"``.
+OriginalColumnsInput = Union[
+    OriginalColumns,
+    Literal["all", "none", "drop_all_raw", "drop_except_topic0"],
+]
+
+
 def _resolve_legacy_hstack(
-    current: OriginalColumns, hstack: Optional[bool]
+    current: OriginalColumnsInput, hstack: Optional[bool]
 ) -> OriginalColumns:
     """Map the deprecated boolean ``hstack`` onto an :class:`OriginalColumns`.
 
@@ -437,7 +446,7 @@ class EvmDecodeEventsConfig:
     filter_by_topic0: bool = False
     input_table: str = "logs"
     output_table: str = "decoded_logs"
-    original_columns: OriginalColumns = OriginalColumns.ALL
+    original_columns: OriginalColumnsInput = OriginalColumns.ALL
     large_int_as_binary: bool = False
     hstack: InitVar[Optional[bool]] = None
 
@@ -474,7 +483,7 @@ class SvmDecodeInstructionsConfig:
     filter_by_discriminator: bool = False
     input_table: str = "instructions"
     output_table: str = "decoded_instructions"
-    original_columns: OriginalColumns = OriginalColumns.ALL
+    original_columns: OriginalColumnsInput = OriginalColumns.ALL
     hstack: InitVar[Optional[bool]] = None
 
     def __post_init__(self, hstack: Optional[bool]) -> None:
@@ -505,7 +514,7 @@ class SvmDecodeLogsConfig:
     allow_decode_fail: bool = False
     input_table: str = "logs"
     output_table: str = "decoded_logs"
-    original_columns: OriginalColumns = OriginalColumns.ALL
+    original_columns: OriginalColumnsInput = OriginalColumns.ALL
     hstack: InitVar[Optional[bool]] = None
 
     def __post_init__(self, hstack: Optional[bool]) -> None:
