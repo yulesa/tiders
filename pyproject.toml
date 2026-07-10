@@ -1,6 +1,6 @@
 [project]
 name = "tiders"
-version = "0.1.8"
+version = "0.1.9"
 description = "Library for building blockchain pipelines"
 readme = "README.md"
 license = "MIT OR Apache-2.0"
